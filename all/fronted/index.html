@@ -1,36 +1,49 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KursMarkaz - Bosh sahifa</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bosh sahifa | Kurslarga yozilish platformasi</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header>
-    <h2>KursMarkaz</h2>
+
+  <header class="navbar">
+    <a href="index.html" class="logo">
+      <img src="img/logo.jpg" alt="EduPlatform logotipi" width="45" height="45">
+      <span>EduPlatform</span>
+    </a>
     <nav>
-        <a href="index.html">Bosh sahifa</a>
-        <a href="courses.html">Kurslar</a>
-        <a href="login.html">Kirish</a>
-        <a href="register.html">Ro‘yxatdan o‘tish</a>
+      <a href="index.html" class="active">Bosh sahifa</a>
+      <a href="courses.html">Kurslar</a>
+      <a href="login.html">Kirish</a>
+      <a href="register.html">Ro‘yxatdan o‘tish</a>
     </nav>
-</header>
+  </header>
 
-<section class="hero">
-    <h1>Bilimingizni biz bilan oshiring!</h1>
-    <p>O‘zingizga mos kursni tanlang va yangi bilimlarni egallang.</p>
-    <a href="courses.html" class="btn">Kurslarni ko‘rish</a>
-</section>
+  <section class="hero-banner">
+    <div class="hero-text">
+      <h1>Zamonaviy kasblarni biz bilan o‘rganing</h1>
+      <p>Amaliy loyihalar va tajribali mentorlar bilan o‘z kelajagingizni quring.</p>
+      <a href="courses.html" class="btn">Kurslarni ko‘rish</a>
+    </div>
+    <div class="hero-image">
+      <img src="img/banner.jpg" alt="Asosiy banner">
+    </div>
+  </section>
 
-<section class="about">
-    <h2>Biz haqimizda</h2>
-    <p>KursMarkaz — kurslarni tanlash va ularga yozilish uchun axborot tizimi.</p>
-</section>
+  <section class="courses-section">
+    <h2>Mashhur kurslar</h2>
+    <div class="courses-grid">
+      <div class="course-card">
+        <img src="img/frontend.jpg" alt="Frontend kursi">
+        <h3>Frontend Dasturlash</h3>
+        <p>HTML, CSS, JavaScript va zamonaviy veb-ilovalar yaratish.</p>
+        <a href="courses.html" class="btn">Batafsil</a>
+      </div>
+    </div>
+  </section>
 
-<footer>
-    <p>© 2026 KursMarkaz</p>
-</footer>
+  <script src="js/app.js"></script>
 </body>
 </html>
