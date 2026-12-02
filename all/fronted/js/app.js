@@ -1,46 +1,19 @@
-
-const API_URL = "http://localhost:3000";
+const API_URL = 'http://localhost:5000/api';
 
 function getToken() {
-    return localStorage.getItem("token");
+  return localStorage.getItem('token');
 }
 
 function getUser() {
-    try {
-        return JSON.parse(localStorage.getItem("user"));
-    } catch {
-        return null;
-    }
+  const user = localStorage.getItem('user');
+  return user ? JSON.parse(user) : null;
 }
 
-async function api(path, options = {}) {
-    const headers = {
-        "Content-Type": "application/json",
-        ...options.headers
-    };
-
-    if (getToken()) {
-        headers.Authorization = "Bearer " + getToken();
-    }
-
-    try {
-        const response = await fetch(API_URL + path, {
-            ...options,
-            headers
-        });
-
-        const data = await response.json();
-        return { ok: response.ok, data };
-    } catch (error) {
-        return {
-            ok: false,
-            data: { message: "Server bilan aloqa yo‘q!" }
-        };
-    }
-}
-
-function logout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    location.href = "login.html";
+const logoutBtn = document.getElementById('logout-btn');
+if (logoutBtn) {
+  logoutBtn.addEventListener('click', () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = 'login.html';
+  });
 }
