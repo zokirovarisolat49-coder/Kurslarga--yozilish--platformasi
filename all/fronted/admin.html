@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin panel</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+    <div class="logo-box">
+        <img src="img/logo.jpg" alt="ŞRMŞ logotipi">
+        <h2>Administrator paneli</h2>
+    </div>
+    <button onclick="logout()">Chiqish</button>
+</header>
+
+<main class="container">
+    <h1>Yangi kurs qo‘shish</h1>
+    <form id="courseForm" class="admin-form">
+        <input id="title" placeholder="Kurs nomi" required>
+        <textarea id="description" placeholder="Kurs haqida ma'lumot"></textarea>
+        <input id="price" type="number" min="0" placeholder="Narxi" required>
+        <button type="submit">Kurs qo‘shish</button>
+    </form>
+
+    <h2>Mavjud kurslar</h2>
+    <div id="adminCourses" class="course-list"></div>
+</main>
+
+<script src="js/app.js"></script>
+<script>
+    const user = getUser();
+    if (!user || user.role !== "admin") {
+        alert("Bu sahifa faqat administrator uchun!");
+        location.href = "login.html";
+    }
+
+    async function loadAdminCourses() {
+        const result = await api("/api/courses");
+        const container = document.getElementById("adminCourses");
+        container.innerHTML = "";
+
+        if (!result.ok) {
+            container.textContent = result.data.message || "Xatolik";
+            return;
+        }
+
+        result.data.forEach(course => {
+            const card = document.createElement("div");
+            card.className = "course-card";
+            const title = document.createElement("h3");
+            title.textContent = course.title;
+            const remove = document.createElement("button");
+            remove.textContent = "O‘chirish";
+            remove.onclick = async () => {
+                if (!confirm("Kurs o‘chirilsinmi?")) return;
+                const deleted = await api("/api/courses/" + course.id, {
+                    method: "DELETE"
+                });
+                alert(deleted.data.message);
+                loadAdminCourses();
+            };
+            card.append(title, remove);
+            container.appendChild(card);
+        });
+    }
+
+    document.getElementById("courseForm").addEventListener("submit", async e => {
+        e.preventDefault();
+        const result = await api("/api/courses", {
+            method: "POST",
+            body: JSON.stringify({
+                title: document.getElementById("title").value,
+                description: document.getElementById("description").value,
+                price: Number(document.getElementById("price").value)
+            })
+        });
+
+        alert(result.data.message);
+        if (result.ok) {
+            e.target.reset();
+            loadAdminCourses();
+        }
+    });
+
+    if (user && user.role === "admin") loadAdminCourses();
+</script>
+</body>
+</html>
