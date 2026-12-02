@@ -9,6 +9,12 @@ function getUser() {
   return user ? JSON.parse(user) : null;
 }
 
+function getImageUrl(image) {
+  if (!image) return 'img/frontend.jpg';
+  if (image.startsWith('http') || image.startsWith('img/')) return image;
+  return `img/${image}`;
+}
+
 const logoutBtn = document.getElementById('logout-btn');
 if (logoutBtn) {
   logoutBtn.addEventListener('click', () => {

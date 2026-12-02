@@ -1,18 +1,31 @@
-// Barcha kurslarni chiqarish (courses.html)
+// Kurslar ro'yxati (courses.html / index.html)
 const coursesList = document.getElementById('courses-list');
 if (coursesList) {
-  fetch(`${API_URL}/courses`)
-    .then(res => res.json())
-    .then(courses => {
-      coursesList.innerHTML = courses.map(course => `
-        <div class="course-card">
-          <img src="${course.image}" alt="${course.title}">
-          <h3>${course.title}</h3>
-          <p>${course.description}</p>
-          <button class="btn" onclick="enrollCourse(${course.id})">Kursga yozilish</button>
-        </div>
-      `).join('');
-    });
+  (async () => {
+    try {
+      const res = await fetch(`${API_URL}/courses`);
+      const data = await res.json();
+      const courses = Array.isArray(data) ? data : (data.courses || []);
+
+      if (!res.ok) {
+        coursesList.innerHTML = `<p>${data.message || 'Kurslarni yuklab bo‘lmadi.'}</p>`;
+        return;
+      }
+
+      coursesList.innerHTML = courses.length
+        ? courses.map(course => `
+            <div class="course-card">
+              <img src="${getImageUrl(course.image)}" alt="${course.title}">
+              <h3>${course.title}</h3>
+              <p>${course.description || ''}</p>
+              <button class="btn" onclick="enrollCourse(${course.id})">Kursga yozilish</button>
+            </div>
+          `).join('')
+        : '<p>Hozircha kurslar mavjud emas.</p>';
+    } catch (err) {
+      coursesList.innerHTML = '<p>Server bilan bog‘lanib bo‘lmadi.</p>';
+    }
+  })();
 }
 
 // Kursga yozilish funksiyasi
@@ -24,39 +37,56 @@ async function enrollCourse(courseId) {
     return;
   }
 
-  const res = await fetch(`${API_URL}/enrollments`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    },
-    body: JSON.stringify({ course_id: courseId })
-  });
-  const data = await res.json();
-  alert(data.message);
+  try {
+    const res = await fetch(`${API_URL}/enrollments`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({ course_id: courseId, courseId })
+    });
+    const data = await res.json();
+    alert(data.message || (res.ok ? 'Kursga muvaffaqiyatli yozildingiz!' : 'Xatolik yuz berdi.'));
+  } catch (err) {
+    alert('Server bilan bog‘lanib bo‘lmadi.');
+  }
 }
 
 // Talabaning shaxsiy kabineti (dashboard.html)
 const myCourses = document.getElementById('my-courses');
 if (myCourses) {
   const token = getToken();
-  if (!token) window.location.href = 'login.html';
+  if (!token) {
+    window.location.href = 'login.html';
+  } else {
+    (async () => {
+      try {
+        const res = await fetch(`${API_URL}/enrollments/my`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        const courses = Array.isArray(data) ? data : (data.courses || data.enrollments || []);
 
-  fetch(`${API_URL}/enrollments/my`, {
-    headers: { 'Authorization': `Bearer ${token}` }
-  })
-    .then(res => res.json())
-    .then(courses => {
-      myCourses.innerHTML = courses.length
-        ? courses.map(c => `
-            <div class="course-card">
-              <img src="${c.image}" alt="${c.title}">
-              <h3>${c.title}</h3>
-              <p>${c.description}</p>
-            </div>
-          `).join('')
-        : '<p>Siz hali birorta kursga yozilmagansiz.</p>';
-    });
+        if (!res.ok) {
+          myCourses.innerHTML = `<p>${data.message || 'Ma’lumotlarni olib bo‘lmadi.'}</p>`;
+          return;
+        }
+
+        myCourses.innerHTML = courses.length
+          ? courses.map(c => `
+              <div class="course-card">
+                <img src="${getImageUrl(c.image)}" alt="${c.title}">
+                <h3>${c.title}</h3>
+                <p>${c.description || ''}</p>
+              </div>
+            `).join('')
+          : '<p>Siz hali birorta kursga yozilmagansiz.</p>';
+      } catch (err) {
+        myCourses.innerHTML = '<p>Server bilan bog‘lanib bo‘lmadi.</p>';
+      }
+    })();
+  }
 }
 
 // Admin: Yangi kurs qo'shish (admin.html)
@@ -64,26 +94,30 @@ const addCourseForm = document.getElementById('add-course-form');
 if (addCourseForm) {
   addCourseForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const title = document.getElementById('title').value;
-    const description = document.getElementById('description').value;
-    const image = document.getElementById('image').value;
+    const title = document.getElementById('title').value.trim();
+    const description = document.getElementById('description').value.trim();
+    const image = document.getElementById('image').value.trim();
 
-    const res = await fetch(`${API_URL}/courses`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${getToken()}`
-      },
-      body: JSON.stringify({ title, description, image })
-    });
-
-    if (res.ok) {
-      alert('Yangi kurs qo‘shildi!');
-      addCourseForm.reset();
-      loadAdminEnrollments();
-    } else {
+    try {
+      const res = await fetch(`${API_URL}/courses`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${getToken()}`
+        },
+        body: JSON.stringify({ title, description, image })
+      });
       const data = await res.json();
-      alert(data.message);
+
+      if (res.ok) {
+        alert(data.message || 'Yangi kurs qo‘shildi!');
+        addCourseForm.reset();
+        loadAdminEnrollments();
+      } else {
+        alert(data.message || 'Kurs qo‘shishda xatolik.');
+      }
+    } catch (err) {
+      alert('Server bilan bog‘lanib bo‘lmadi.');
     }
   });
 }
@@ -92,14 +126,28 @@ if (addCourseForm) {
 const adminList = document.getElementById('admin-courses-list');
 async function loadAdminEnrollments() {
   if (!adminList) return;
-  const res = await fetch(`${API_URL}/enrollments/all`, {
-    headers: { 'Authorization': `Bearer ${getToken()}` }
-  });
-  const list = await res.json();
-  adminList.innerHTML = list.map(item => `
-    <div class="course-card" style="padding: 16px; margin-bottom: 12px;">
-      <strong>${item.student_name}</strong> (${item.email}) — <em>${item.course_title}</em> kursiga yozilgan
-    </div>
-  `).join('');
+  try {
+    const res = await fetch(`${API_URL}/enrollments/all`, {
+      headers: { 'Authorization': `Bearer ${getToken()}` }
+    });
+    const data = await res.json();
+    const list = Array.isArray(data) ? data : (data.enrollments || []);
+
+    if (!res.ok) {
+      adminList.innerHTML = `<p>${data.message || 'Ro‘yxatni yuklab bo‘lmadi.'}</p>`;
+      return;
+    }
+
+    adminList.innerHTML = list.length
+      ? list.map(item => `
+          <div class="course-card" style="padding: 16px; margin-bottom: 12px;">
+            <strong>${item.student_name}</strong> (${item.email}) — <em>${item.course_title}</em> kursiga yozilgan
+          </div>
+        `).join('')
+      : '<p>Hozircha yozilgan talabalar yo‘q.</p>';
+  } catch (err) {
+    adminList.innerHTML = '<p>Server bilan bog‘lanib bo‘lmadi.</p>';
+  }
 }
+
 loadAdminEnrollments();
