@@ -1,59 +1,39 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Shaxsiy kabinet</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shaxsiy kabinet | EduPlatform</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header>
-    <div class="logo-box">
-        <img src="img/logo.jpg" alt="ŞRMŞ logotipi">
-        <h2>KursMarkaz</h2>
-    </div>
+
+  <header class="navbar">
+    <a href="index.html" class="logo">
+      <img src="img/logo.jpg" alt="EduPlatform logotipi" width="45" height="45">
+      <span>EduPlatform</span>
+    </a>
     <nav>
-        <a href="courses.html">Kurslar</a>
-        <button onclick="logout()">Chiqish</button>
+      <a href="index.html">Bosh sahifa</a>
+      <a href="courses.html">Kurslar</a>
+      <a href="dashboard.html" class="active">Mening kurslarim</a>
+      <button id="logout-btn" class="btn-outline">Chiqish</button>
     </nav>
-</header>
+  </header>
 
-<main class="container">
-    <h1>Shaxsiy kabinet</h1>
-    <p id="welcome"></p>
-    <h2>Men yozilgan kurslar</h2>
-    <div id="myCourses" class="course-list"></div>
-</main>
+  <main class="container">
+    <h1>Mening kurslarim</h1>
+    <div id="my-courses" class="courses-grid">
+      <div class="course-card">
+        <img src="img/frontend.jpg" alt="Frontend kursi">
+        <h3>Frontend Dasturlash</h3>
+        <p>Holat: Faol o‘qilmoqda</p>
+      </div>
+    </div>
+  </main>
 
-<script src="js/app.js"></script>
-<script>
-    const user = getUser();
-    if (!user) location.href = "login.html";
-    else {
-        document.getElementById("welcome").textContent =
-            "Xush kelibsiz, " + user.name;
-        loadMyCourses();
-    }
-
-    async function loadMyCourses() {
-        const result = await api("/api/enrollments/my");
-        const container = document.getElementById("myCourses");
-        if (!result.ok) {
-            container.textContent = result.data.message || "Ma'lumot yuklanmadi";
-            return;
-        }
-        container.innerHTML = "";
-        result.data.forEach(course => {
-            const card = document.createElement("div");
-            card.className = "course-card";
-            const title = document.createElement("h3");
-            title.textContent = course.title;
-            const description = document.createElement("p");
-            description.textContent = course.description || "";
-            card.append(title, description);
-            container.appendChild(card);
-        });
-    }
-</script>
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/courses.js"></script>
 </body>
 </html>

@@ -1,52 +1,55 @@
+const loginForm = document.getElementById('login-form');
+if (loginForm) {
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
 
-const registerForm = document.getElementById("registerForm");
+    try {
+      const res = await fetch(`${API_URL}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
 
-if (registerForm) {
-    registerForm.addEventListener("submit", async e => {
-        e.preventDefault();
-
-        const result = await api("/api/auth/register", {
-            method: "POST",
-            body: JSON.stringify({
-                name: document.getElementById("name").value,
-                email: document.getElementById("email").value,
-                password: document.getElementById("password").value
-            })
-        });
-
-        alert(result.data.message);
-
-        if (result.ok) {
-            location.href = "login.html";
-        }
-    });
+      if (res.ok) {
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        window.location.href = data.user.role === 'admin' ? 'admin.html' : 'dashboard.html';
+      } else {
+        alert(data.message || 'Kirishda xatolik yuz berdi');
+      }
+    } catch (err) {
+      alert('Server bilan bog‘lanib bo‘lmadi. Backend yoqilganini tekshiring.');
+    }
+  });
 }
 
-const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById('register-form');
+if (registerForm) {
+  registerForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
 
-if (loginForm) {
-    loginForm.addEventListener("submit", async e => {
-        e.preventDefault();
+    try {
+      const res = await fetch(`${API_URL}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password })
+      });
+      const data = await res.json();
 
-        const result = await api("/api/auth/login", {
-            method: "POST",
-            body: JSON.stringify({
-                email: document.getElementById("email").value,
-                password: document.getElementById("password").value
-            })
-        });
-
-        if (result.ok) {
-            localStorage.setItem("token", result.data.token);
-            localStorage.setItem("user", JSON.stringify(result.data.user));
-
-            if (result.data.user.role === "admin") {
-                location.href = "admin.html";
-            } else {
-                location.href = "dashboard.html";
-            }
-        } else {
-            alert(result.data.message);
-        }
-    });
+      if (res.ok) {
+        alert(data.message || 'Muvaffaqiyatli ro‘yxatdan o‘tdingiz');
+        window.location.href = 'login.html';
+      } else {
+        alert(data.message || 'Ro‘yxatdan o‘tishda xatolik');
+      }
+    } catch (err) {
+      alert('Server bilan bog‘lanib bo‘lmadi. Backend yoqilganini tekshiring.');
+    }
+  });
 }

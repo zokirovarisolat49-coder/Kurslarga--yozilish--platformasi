@@ -1,33 +1,39 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kurslar</title>
-    <link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kurslar | EduPlatform</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header>
-    <div class="logo-box">
-        <img src="img/logo.jpg" alt="ŞRMŞ logotipi">
-        <h2>KursMarkaz</h2>
-    </div>
+
+  <header class="navbar">
+    <a href="index.html" class="logo">
+      <img src="img/logo.jpg" alt="EduPlatform logotipi" width="45" height="45">
+      <span>EduPlatform</span>
+    </a>
     <nav>
-        <a href="index.html">Bosh sahifa</a>
-        <a href="courses.html">Kurslar</a>
-        <a href="dashboard.html">Kabinet</a>
-        
-        <a href="login.html">Kirish</a>
+      <a href="index.html">Bosh sahifa</a>
+      <a href="courses.html" class="active">Kurslar</a>
+      <a href="dashboard.html">Kabinet</a>
+      <a href="login.html">Kirish</a>
     </nav>
-</header>
+  </header>
 
-<main class="container">
-    <h1>Mavjud kurslar</h1>
-    <div id="courseList" class="course-list"></div>
-</main>
+  <main class="container">
+    <h1>Barcha kurslar</h1>
+    <div id="courses-list" class="courses-grid">
+      <div class="course-card">
+        <img src="img/frontend.jpg" alt="Frontend Dasturlash">
+        <h3>Frontend Dasturlash</h3>
+        <p>Noldan professional darajagacha veb-dasturlash.</p>
+        <button class="btn enroll-btn">Kursga yozilish</button>
+      </div>
+    </div>
+  </main>
 
-<script src="js/app.js"></script>
-<script src="js/courses.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/courses.js"></script>
 </body>
 </html>
